@@ -37,14 +37,23 @@ export default async function handler(req: any, res: any): Promise<any> {
 }
 
 async function regeneratePages(paths: Array<string>, res) {
-    try {
-        for (const path of paths) {
-            res.revalidate(path);
-        }
-        return res.json({ revalidated: true });
-    } catch (error) {
-        console.log(error)
-        console.error("An error occurred when attempting to regenerate:", paths)
+    // Wait for every regeneration so failures are reported rather than
+    // becoming unhandled rejections after the response has been sent.
+    const results = await Promise.allSettled(
+        paths.map(path => res.revalidate(path))
+    )
+    const failedPaths = paths.filter(
+        (path, index) => results[index].status === "rejected"
+    )
+    if (failedPaths.length) {
+        results
+            .filter(result => result.status === "rejected")
+            .forEach(result => console.error(result.reason))
+        console.error(
+            "An error occurred when attempting to regenerate:",
+            failedPaths
+        )
         return res.status(500).send("Error revalidating");
     }
+    return res.json({ revalidated: true });
 }
