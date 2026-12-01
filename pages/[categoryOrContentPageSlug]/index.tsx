@@ -1,5 +1,5 @@
 import * as React from "react";
-import type { GetStaticPaths, GetStaticProps } from "next"
+import type { GetStaticPaths, GetStaticProps, GetStaticPropsResult } from "next"
 import {promises as fs} from "fs"
 
 import cmsPageQuery from "@/queries/content/page"
@@ -13,6 +13,7 @@ import {queryGraphQlWithErrorLogging} from "@/src/utils/apolloClient";
 import type {CalloutType} from "@/src/components/CalloutBox"
 import NotFoundStaticPage from "@/components/pages/NotFoundStaticPage"
 import {getSiteFooterProps} from "@/src/utils/site-footer"
+import {getCmsRedirect} from "@/src/utils/cms-redirects"
 import type {SiteFooterProps} from "@/types/site-footer"
 
 type Props = RouteSharedProps & Partial<SiteFooterProps> & {
@@ -99,15 +100,7 @@ export const getStaticProps: GetStaticProps<Props> = async({params}) => {
         }).then(res => res.data.pages[0])
 
         if (!contentPage) {
-            console.error(
-                `"${params.categoryOrContentPageSlug}" is neither a category ` +
-                    `or a content page`
-            )
-            return {
-                props: {},
-                notFound: true,
-                revalidate: 10,
-            }
+            return redirectOrNotFound(params.categoryOrContentPageSlug as string)
         }
 
         const embeddedCalloutSlugs = [
@@ -159,6 +152,23 @@ export const getStaticProps: GetStaticProps<Props> = async({params}) => {
             notFound: true,
             revalidate: 10,
         };
+    }
+}
+
+// Only paths that aren't a category or content page can be redirected.
+// See docs/cms-redirects.md § "Matching"
+async function redirectOrNotFound(
+    slug: string
+): Promise<GetStaticPropsResult<Props>> {
+    const redirect = await getCmsRedirect(`/${slug}`)
+    if (redirect) {
+        return {redirect, revalidate: 10}
+    }
+
+    console.error(`"${slug}" is neither a category or a content page`)
+    return {
+        notFound: true,
+        revalidate: 10,
     }
 }
 

@@ -71,11 +71,6 @@ module.exports = {
                 permanent: false,
             },
             {
-                source: "/donate",
-                destination: "https://infoxchange.giveeasy.org/ask-izzy",
-                permanent: false,
-            },
-            {
                 source: "/have-your-say/:remainingPath*",
                 destination: "/advice-and-advocacy/:remainingPath*",
                 permanent: true,
