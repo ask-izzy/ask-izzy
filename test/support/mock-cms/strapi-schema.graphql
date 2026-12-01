@@ -14,6 +14,7 @@ type Query {
   alerts(filters: AlertFiltersInput, sort: [String], pagination: PaginationArg): [Alert]!
   pages(filters: PageFiltersInput, sort: [String], pagination: PaginationArg): [Page]!
   callouts(filters: CalloutFiltersInput, sort: [String], pagination: PaginationArg): [Callout]!
+  siteFooter: SiteFooter
 }
 
 input PaginationArg {
@@ -36,7 +37,46 @@ enum ENUM_ALERT_SCREENLOCATION {
   servicePage
 }
 
+enum ENUM_COMPONENTSITEFOOTERSITEFOOTERITEM_TYPE {
+  Link
+}
+
 # ===== Content Types =====
+
+type SiteFooter {
+  documentId: ID!
+  Content: [SiteFooterContentDynamicZone]
+  createdAt: DateTime
+  updatedAt: DateTime
+  publishedAt: DateTime
+}
+
+union SiteFooterContentDynamicZone =
+  ComponentSiteFooterSiteFooterSection
+  | ComponentSiteFooterSiteFooterUnstructuredContent
+
+type ComponentSiteFooterSiteFooterSection {
+  id: ID!
+  SectionTitle: String!
+  Contents: [ComponentSiteFooterSiteFooterItem]
+}
+
+type ComponentSiteFooterSiteFooterItem {
+  id: ID!
+  Type: ENUM_COMPONENTSITEFOOTERSITEFOOTERITEM_TYPE!
+  Link: ComponentSharedLink
+}
+
+type ComponentSharedLink {
+  id: ID!
+  URL: String!
+  DisplayedText: String
+}
+
+type ComponentSiteFooterSiteFooterUnstructuredContent {
+  id: ID!
+  UnstructuredContent: String
+}
 
 type Alert {
   documentId: ID!
