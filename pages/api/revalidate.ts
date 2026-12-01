@@ -1,5 +1,6 @@
 import cmsAllPagesQuery from "@/queries/content/allPages"
 import {queryGraphQlWithErrorLogging} from "@/src/utils/apolloClient";
+import {getAllPathsWithFooter} from "@/src/utils/site-footer";
 
 // so instead let's not bother and fix it up when we move to typescript
 export default async function handler(req: any, res: any): Promise<any> {
@@ -31,6 +32,11 @@ export default async function handler(req: any, res: any): Promise<any> {
         ).map(page => page.Path)
 
         return regeneratePages(pathsToRegenerate, res)
+
+    } else if (modifiedCollectionType === "site-footer") {
+        // Every page showing the footer has a copy of it baked in.
+        // See docs/site-footer.md § "Updating pages when the footer changes"
+        return regeneratePages(await getAllPathsWithFooter(), res)
     }
 
     return res.status(500).send("Error revalidating");
