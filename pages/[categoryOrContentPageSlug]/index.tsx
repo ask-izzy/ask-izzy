@@ -12,8 +12,10 @@ import type {RouteSharedProps} from "@/types/routes"
 import {queryGraphQlWithErrorLogging} from "@/src/utils/apolloClient";
 import type {CalloutType} from "@/src/components/CalloutBox"
 import NotFoundStaticPage from "@/components/pages/NotFoundStaticPage"
+import {getSiteFooterProps} from "@/src/utils/site-footer"
+import type {SiteFooterProps} from "@/types/site-footer"
 
-type Props = RouteSharedProps & {
+type Props = RouteSharedProps & Partial<SiteFooterProps> & {
     categoryKey?: string,
     contentPage?: any, // Apollo doesn't generate types from the specified
         // query. After we move to typescript we should setup graphql-codegen
@@ -82,6 +84,11 @@ export const getStaticProps: GetStaticProps<Props> = async({params}) => {
         }
     }
 
+    // Fetched outside the try so a CMS error keeps the previously generated
+    // page rather than turning it into a 404.
+    // See docs/site-footer.md § "Fetching the footer"
+    const siteFooterProps = await getSiteFooterProps()
+
     try {
         const contentPage = await queryGraphQlWithErrorLogging({
             query: cmsPageQuery,
@@ -123,6 +130,7 @@ export const getStaticProps: GetStaticProps<Props> = async({params}) => {
 
         return {
             props: {
+                ...siteFooterProps,
                 contentPage,
                 embeddedCallouts,
                 pageTitle: contentPage.Title,

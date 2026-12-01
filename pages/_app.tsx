@@ -14,6 +14,7 @@ import {DebugModeProvider} from "@/contexts/debug-mode-context";
 import {MyListProvider} from "@/contexts/my-list-context";
 import {ServiceResultsProvider} from "@/contexts/service-results-context";
 import {ToastMessageProvider} from "@/contexts/toast-message-context";
+import {SiteFooterProvider} from "@/contexts/site-footer-context";
 import ToastMessage from "@/src/components/ToastMessage"
 import { getFullPageTitle } from "@/src/utils";
 import apolloClient from "@/src/utils/apolloClient";
@@ -79,17 +80,19 @@ function App(appProps: AppPropsWithPageInfo): ReactNode {
                 <ServiceResultsProvider>
                     <ToastMessageProvider>
                         <MyListProvider>
-                            {renderHeadMetadata(pageInfo, router)}
-                            <DebugColours />
-                            <DebugModeOffSwitch />
-                            <div className="BasePage">
-                                {/* err prop recommended by https://github.com/vercel/next.js/blob/dba9e2a12adeb2066d0d5bb9a49bdb3e29689b92/examples/with-sentry/pages/_app.js */}
-                                <Component
-                                    {...pageProps}
-                                    err={err}
-                                />
-                            </div>
-                            <ToastMessage/>
+                            <SiteFooterProvider siteFooter={pageProps.siteFooter}>
+                                {renderHeadMetadata(pageInfo, router)}
+                                <DebugColours />
+                                <DebugModeOffSwitch />
+                                <div className="BasePage">
+                                    {/* err prop recommended by https://github.com/vercel/next.js/blob/dba9e2a12adeb2066d0d5bb9a49bdb3e29689b92/examples/with-sentry/pages/_app.js */}
+                                    <Component
+                                        {...pageProps}
+                                        err={err}
+                                    />
+                                </div>
+                                <ToastMessage/>
+                            </SiteFooterProvider>
                         </MyListProvider>
                     </ToastMessageProvider>
                 </ServiceResultsProvider>
