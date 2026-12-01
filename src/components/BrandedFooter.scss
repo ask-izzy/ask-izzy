@@ -64,46 +64,31 @@
         padding: 0 40px;
     }
 
-    .icon-link {
-        margin-right: 10px;
-        text-decoration: none;
-    }
-
+    // Sections come from the CMS so they're placed in order rather than into
+    // named grid areas. See docs/site-footer.md § "Layout"
     .main-links {
         padding-top: 60px;
         display: grid;
-        grid-template-areas:
-            'additional-information homelessness-services about-links'
-            'service-providers supporters socials';
+        grid-template-columns: repeat(3, auto);
         column-gap: 140px;
         row-gap: 20px;
 
-        .additional-information {
-            grid-area: additional-information;
-        }
-
-        .homelessness-services {
-            grid-area: homelessness-services;
-        }
-
-        .about-links {
-            grid-area: about-links;
-        }
-
-        .service-providers {
-            grid-area: service-providers;
-        }
-
-        .supporters {
-            grid-area: supporters;
-        }
-
-        .socials {
-            li {
-                display: inline;
+        .footer-unstructured-content {
+            p {
+                margin: 8px 0 0;
             }
 
-            grid-area: socials;
+            img {
+                width: auto;
+                height: 30px;
+                vertical-align: middle;
+            }
+
+            a:has(img) {
+                display: inline-block;
+                margin-right: 10px;
+                text-decoration: none;
+            }
         }
     }
 
@@ -146,10 +131,7 @@
 
     @media only screen and (max-width: 680px) {
         .main-links {
-            grid-template-areas:
-                'additional-information homelessness-services'
-                'about-links service-providers'
-                'supporters socials';
+            grid-template-columns: repeat(2, auto);
             column-gap: 70px;
         }
 
@@ -160,13 +142,7 @@
 
     @media only screen and (max-width: 450px) {
         .main-links {
-            grid-template-areas:
-                'additional-information'
-                'homelessness-services'
-                'about-links'
-                'service-providers'
-                'supporters'
-                'socials';
+            grid-template-columns: auto;
         }
 
         .other-content {
