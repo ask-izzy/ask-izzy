@@ -57,7 +57,9 @@ otherwise 404 still 404s, with errors in the log.
 
 The mock CMS serves the redirects in
 `test/support/mock-cms/resolvers/redirects.ts`, and
-`test/features-2/76-cms-redirects.feature` covers them. The steps
+`test/features-2/76-cms-redirects.feature` covers them. Looking up a redirect
+for `/redirect-lookup-fails` throws, to test what happens when the CMS
+fails. The steps
 "requesting $URL should temporarily redirect to $URL" and "requesting $URL
 should not redirect" check the server response without following it. That
 lets them test external destinations without leaving the test environment,

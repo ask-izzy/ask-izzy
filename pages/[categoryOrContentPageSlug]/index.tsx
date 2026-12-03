@@ -98,7 +98,10 @@ export const getStaticProps: GetStaticProps<Props> = async({params}) => {
         }).then(res => res.data.pages[0])
 
         if (!contentPage) {
-            return redirectOrNotFound(params.categoryOrContentPageSlug as string)
+            // Awaited so a CMS error in the lookup is caught below
+            return await redirectOrNotFound(
+                params.categoryOrContentPageSlug as string
+            )
         }
 
         const embeddedCalloutSlugs = [

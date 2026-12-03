@@ -40,3 +40,10 @@ Feature: Redirects managed in the CMS
         Then I should see "Page not found"
         When I visit /old/loop
         Then I should see "Page not found"
+
+    # @see docs/cms-redirects.md § "Redirect responses" - on a CMS error the
+    # path gets a 404
+    Scenario: Show not found when the redirect lookup fails
+        Given a fresh session
+        When I visit /redirect-lookup-fails
+        Then I should see "Page not found"

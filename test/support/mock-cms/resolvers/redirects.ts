@@ -9,10 +9,16 @@ export default (
 ): Array<Redirect> => {
     const paths: Array<string> | undefined =
         args?.filters?.RedirectedPath?.in || info?.variableValues?.paths
+    if (paths?.includes(CMS_ERROR_PATH)) {
+        throw new Error("Mock CMS error looking up a redirect")
+    }
     return redirects
         .filter(redirect => !paths || paths.includes(redirect.RedirectedPath))
         .slice(0, args?.pagination?.limit ?? undefined)
 }
+
+// Looking up a redirect for this path fails, as if the CMS were down
+export const CMS_ERROR_PATH = "/redirect-lookup-fails"
 
 let nextId = 1
 const redirect = (from: string, to: string): Redirect => ({
