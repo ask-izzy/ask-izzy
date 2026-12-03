@@ -45,6 +45,45 @@ export function initMockISSServer() {
         });
     });
 
+    // ISS4 related searches (fetched by Ask Izzy's server). Same results for
+    // every query: four in the lookup table, one plain search ("relief") and
+    // one unknown query that should be dropped.
+    // See docs/other-services-panel.md § "Ask Izzy's related searches endpoint"
+    app.get("/api/directory/search/related/", (req, res) => {
+        // Money help searches (their q has "-grants -heritage") get two
+        // housing flows which differ only by age, to check labels are relative to the user's saved answers.
+        // See docs/other-services-panel.md § "Labelling suggestions"
+        if (String(req.query.query ?? "").includes("-grants -heritage")) {
+            res.json({
+                query: String(req.query.query).trim(),
+                segment: req.query.segment ?? null,
+                results: [
+                    "-(coordinating bodies) -(holiday accommodation) " +
+                        "(crisis accommodation)",
+                    "-(coordinating bodies) -(holiday accommodation) " +
+                        "(crisis accommodation) children youth",
+                ],
+            });
+            return;
+        }
+        res.json({
+            query: String(req.query.query ?? "").trim(),
+            segment: req.query.segment ?? null,
+            results: [
+                "meals",
+                "(food vouchers)",
+                "drugs alcohol",
+                "relief",
+                "(no longer used) -(coordinating bodies)",
+                // The default food search, which needs the food subcategory
+                // skipped
+                "meals -(coordinating bodies) -(home care) -(food safety) " +
+                    "-(meals on wheels) -(assistance with meals) " +
+                    "-(hire of facilities) -chsp -(meal preparation)",
+            ],
+        });
+    });
+
     app.get("/api/v3/list-all-mocked/", (req, res) => {
         res.json(mocks);
     });

@@ -19,6 +19,7 @@ import type {SearchQuery, SearchQueryModifier}
 import * as gtm from "@/src/google-tag-manager";
 import {attachTransportTimes} from "@/src/iss/travelTimes"
 import storage from "@/src/storage";
+import {onAnswersRestoredInPlace} from "@/src/utils/answer-history";
 import type {SortType} from "@/src/components/base/Dropdown"
 import type {travelTimesStatus as travelTimesStatusType} from "@/src/hooks/useTravelTimesUpdater";
 import {
@@ -40,6 +41,9 @@ import useEffectOnChange from "@/hooks/useEffectOnChange"
 
 type UseServiceResults = {
     searchResults: Array<Service> | null,
+    searchPageBoundaries: Array<number>,
+    // null until the search is created
+    izzyQuery: SearchQuery | null,
 
     category: Category,
 
@@ -65,6 +69,7 @@ export default (router: NextRouter): UseServiceResults => {
     const [searchStatus, setSearchStatus] =
         useState<"loading" | "error" | "some loaded" | "all loaded">("loading")
     const [searchResults, setSearchResults] = useState<Array<Service> | null>(null)
+    const [searchPageBoundaries, setSearchPageBoundaries] = useState<Array<number>>([])
     const [searchError, setSearchError] = useState<{message: string, status: number} | null>(null)
     const [searchType] = useState<string | null>("true")
     const [sortBy, setSortBy] = useState<SortType | null>(null)
@@ -79,12 +84,19 @@ export default (router: NextRouter): UseServiceResults => {
         setTravelTimesStatus,
     } = useServiceResultsContext()
 
+    // Going back or forward can restore answers without changing the URL
+    // See docs/other-services-panel.md § "Going back after clicking a suggestion"
+    const [answersRestoredCount, setAnswersRestoredCount] = useState(0)
+    useEffect(() => onAnswersRestoredInPlace(
+        () => setAnswersRestoredCount(count => count + 1)
+    ), [])
+
     useEffect(() => {
         if (router.isReady) {
             initNewSearch()
             usersnapFireEventPageView()
         }
-    }, [router.isReady, router.asPath])
+    }, [router.isReady, router.asPath, answersRestoredCount])
 
     useEffectOnChange(() => {
         if (search) {
@@ -144,6 +156,7 @@ export default (router: NextRouter): UseServiceResults => {
         if (search.loadedServices.length > 0) {
             setSearchStatus(search.isNext ? "some loaded" : "all loaded")
             setSearchResults(search.loadedServices)
+            setSearchPageBoundaries([...search.pageBoundaries])
             setSearchError(null)
         } else {
             await loadNextSearchPage()
@@ -182,6 +195,7 @@ export default (router: NextRouter): UseServiceResults => {
         }
         setSearchStatus(search.isNext ? "some loaded" : "all loaded")
         setSearchResults(search.loadedServices)
+        setSearchPageBoundaries([...search.pageBoundaries])
 
         setSearchError(null)
 
@@ -256,6 +270,8 @@ export default (router: NextRouter): UseServiceResults => {
 
     return {
         searchResults,
+        searchPageBoundaries,
+        izzyQuery: search?.izzyQuery ?? null,
         pageTitle,
         category,
         searchIsLoading,

@@ -19,8 +19,13 @@ import { stateFromLocation } from "@/src/utils";
 import ScrollToTop from "@/src/components/ResultsListPage/ScrollToTop";
 import Storage from "@/src/storage";
 import Controls from "@/src/components/ResultsListPage/Controls";
+import OtherServicesPanel from "@/src/components/OtherServicesPanel";
+import DebugOtherServicesPanelPosition from
+    "@/src/components/debug/DebugOtherServicesPanelPosition";
 
 import useServiceResults from "@/hooks/useServiceResults"
+import useOtherServicesSuggestions from "@/hooks/useOtherServicesSuggestions"
+import useOtherServicesPanelPosition from "@/hooks/useOtherServicesPanelPosition"
 
 type Props = {
     router: NextRouter
@@ -29,6 +34,8 @@ type Props = {
 function ResultsListPage({router}: Props): ReactNode {
     const {
         searchResults,
+        searchPageBoundaries,
+        izzyQuery,
         pageTitle,
         category,
         searchIsLoading,
@@ -42,6 +49,12 @@ function ResultsListPage({router}: Props): ReactNode {
         searchHasNextPage,
         loadNextSearchPage,
     } = useServiceResults(router)
+    const {
+        suggestions: otherServicesSuggestions,
+        isLoading: otherServicesSuggestionsLoading,
+    } = useOtherServicesSuggestions(izzyQuery, category.key)
+    const [otherServicesPanelPosition, setOtherServicesPanelPosition] =
+        useOtherServicesPanelPosition()
 
     function hasSearchResults(): boolean {
         return Boolean(
@@ -56,6 +69,10 @@ function ResultsListPage({router}: Props): ReactNode {
                 <DebugPersonalisation
                     issQuery={getIssSearchQuery() || {}}
                     setIssParamsOverride={setIssParamsOverride}
+                />
+                <DebugOtherServicesPanelPosition
+                    position={otherServicesPanelPosition}
+                    setPosition={setOtherServicesPanelPosition}
                 />
                 <LoadingResultsHeader
                     title={pageTitle}
@@ -115,11 +132,23 @@ function ResultsListPage({router}: Props): ReactNode {
                     crisisResults={false}
                     travelTimesStatus={travelTimesStatus}
                     sortBy={sortBy}
+                    pageBoundaries={searchPageBoundaries}
+                    renderAfterPage={renderOtherServicesPanel}
+                    firstPagePanelPosition={otherServicesPanelPosition}
                 />
                 {renderLoadMore()}
                 {renderSuggestionBox()}
                 <ScrollToTop label="To top"/>
             </div>
+        )
+    }
+
+    function renderOtherServicesPanel(): ReactNode {
+        return (
+            <OtherServicesPanel
+                suggestions={otherServicesSuggestions}
+                isLoading={otherServicesSuggestionsLoading}
+            />
         )
     }
 
@@ -184,11 +213,7 @@ function ResultsListPage({router}: Props): ReactNode {
     }
 
     if (searchType) {
-        return (
-            <div>
-                {renderPage()}
-            </div>
-        )
+        return renderPage()
     }
 
     return <NotFoundStaticPage/>

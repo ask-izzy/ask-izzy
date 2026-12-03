@@ -60,6 +60,7 @@ export default Yadda.localisation.English.library(dictionary)
     .when("I click the \"$STRING\" collapsible section", async function(this: StepContext, text: string) {
         await clickElementWithText(this.world.page, text, "details/summary")
     })
+    .when("I enter \"$STRING\" into the \"$STRING\" field", enterIntoField)
     .when("I search for \"$STRING\"", doSearch)
     .when("I clear the first search box", clearFirstSearchBox)
     .when("I search for \"$STRING\" and press enter", doSearchAndEnter)
@@ -73,6 +74,10 @@ export default Yadda.localisation.English.library(dictionary)
     })
     .when("I click back from the browser UI", async function(this: StepContext) {
         await this.world.page.goBack({timeout: PAGE_LOAD_TIMEOUT})
+        await documentReady(this.world.page)
+    })
+    .when("I click forward from the browser UI", async function(this: StepContext) {
+        await this.world.page.goForward({timeout: PAGE_LOAD_TIMEOUT})
         await documentReady(this.world.page)
     })
     .when("I reload the page", async function(this: StepContext) {
@@ -296,6 +301,14 @@ async function takeScreenshot(this: StepContext): Promise<void> {
     this.world.log.push(`Screenshot saved to "${path}"`)
 }
 
+async function enterIntoField(
+    this: StepContext,
+    value: string,
+    label: string,
+): Promise<void> {
+    await this.world.page.getByLabel(label).fill(value)
+}
+
 async function enableDebugMode(this: StepContext): Promise<void> {
     await this.world.page.evaluate(() => {
         if (typeof window.pi === "function") {
@@ -357,11 +370,15 @@ async function seeTheAlerts(
     table: Array<{Title: string, Body: string}>,
 ): Promise<void> {
     const alertElements = this.world.page.locator(".AlertBannerList .AlertBanner")
-    assert.strictEqual(
-        await alertElements.count(),
-        table.length,
-        "The number of actual alerts and expected alerts differ."
-    )
+    // Alerts load from the CMS after the page does (and on the results page
+    // only once there are results), so give them a chance to show up
+    await retry(async() => {
+        assert.strictEqual(
+            await alertElements.count(),
+            table.length,
+            "The number of actual alerts and expected alerts differ."
+        )
+    }, 10 * 1000)
 
     const textMatchesGlob = (text: string, glob: string) => {
         assert.match(
