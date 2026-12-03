@@ -25,6 +25,13 @@ only type so far is `Link`, which uses the shared Link component (`URL`,
 unknown type or no URL are skipped, as are block types the site doesn't know
 about, so new options can be added to the CMS before the site supports them.
 
+Links are only shown if their URL is a path (`/…`), a fragment (`#…`) or an
+`http`, `https`, `mailto` or `tel` URL, so a mistake in the CMS can't add a
+`javascript:` link. The check is `isAllowedLinkUrl()` in
+`src/utils/site-footer-links.ts`. A section with no links left to show is
+left out, heading included. Links in Unstructured Content blocks are handled
+by `StrapiMarkdown`, which already drops unsafe URLs.
+
 The social media icons are an Unstructured Content block. The icons are SVGs
 uploaded to the CMS media library, and the markdown links to them, eg
 `[![Ask Izzy on Facebook](/uploads/facebook_<hash>.svg)](https://www.facebook.com/askizzyau)`.
@@ -48,7 +55,9 @@ baked into each page that shows it, keeping the links in the HTML.
   `siteFooter` prop. These are `/`, `/my-list`, `/add-service`,
   `/bushfire-support`, `/disability-advocacy-finder`, `/404` and the CMS
   content pages in `pages/[categoryOrContentPageSlug]/index.tsx`. Category
-  results pages don't show the footer, so they don't fetch it.
+  results pages don't show the footer, so they don't fetch it. The one
+  exception is when a results page shows the 404 page in place of results
+  (no search type), which then has a footer without the main links.
 - `_app.tsx` passes `pageProps.siteFooter` to `SiteFooterProvider`
   (`contexts/site-footer-context.tsx`), and `BrandedFooter` reads it with
   `useSiteFooter()`. That way page components don't need to pass it down.
@@ -58,7 +67,8 @@ baked into each page that shows it, keeping the links in the HTML.
 - CMS errors aren't caught. The build fails, or a regeneration fails and Next
   keeps serving the previous version of the page. On content pages the
   footer is fetched outside the `try` that turns errors into a 404 for the
-  same reason.
+  same reason. It's only fetched once the path is known to be a content
+  page, so a footer error can't turn an unknown path's 404 into a 500.
 
 ## Updating pages when the footer changes
 
@@ -71,8 +81,9 @@ a page that answers 200, and nobody has tested whether it works for the
 404 page. Instead its `getStaticProps` sets `revalidate: 60`, so it picks up
 footer changes on the first visit more than a minute after the change.
 
-`regeneratePages` waits for every regeneration and returns a 500 listing the
-paths that failed.
+`regeneratePages` runs up to five regenerations at a time, since each one
+makes several CMS queries. It waits for all of them and returns a 500 if any
+failed, logging the paths that did.
 
 ## Layout
 
@@ -101,3 +112,4 @@ the CMS admin:
   `resolvers/site-footer.ts`. The Storybook story uses the same fixture.
 - `test/features-2/75-site-footer.feature` covers sections, links,
   unstructured content, and the footer on content and 404 pages.
+- `test/unit/site-footer-links.spec.ts` covers which link URLs are shown.
