@@ -9,7 +9,7 @@ import type { NextRouter } from "next/router"
 import AppBar from "@/src/components/AppBar";
 import ResultsList from "@/src/components/ResultsList";
 import SitesMap from "@/src/components/SitesMap";
-import NotFoundStaticPage from "@/src/../pages/404";
+import NotFoundStaticPage from "@/components/pages/NotFoundStaticPage";
 import icons from "@/src/icons";
 
 import type { site } from "@/src/iss/site";

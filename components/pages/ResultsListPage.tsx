@@ -11,7 +11,7 @@ import LoadingResultsHeader from
     "@/src/components/ResultsListPage/LoadingResultsHeader";
 import AlertBannerList from "@/src/components/AlertBannerList";
 import icons from "@/src/icons";
-import NotFoundStaticPage from "@/pages/404"
+import NotFoundStaticPage from "@/components/pages/NotFoundStaticPage"
 import FlatButton from "@/src/components/FlatButton";
 import SuggestionBox from "@/components/SuggestionBox";
 import QuestionStepper from "@/src/components/QuestionStepper";
