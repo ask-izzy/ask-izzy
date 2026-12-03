@@ -85,13 +85,10 @@ export const getStaticProps: GetStaticProps<Props> = async({params}) => {
         }
     }
 
-    // Fetched outside the try so a CMS error keeps the previously generated
-    // page rather than turning it into a 404.
-    // See docs/site-footer.md § "Fetching the footer"
-    const siteFooterProps = await getSiteFooterProps()
-
+    let contentPage
+    let embeddedCallouts = []
     try {
-        const contentPage = await queryGraphQlWithErrorLogging({
+        contentPage = await queryGraphQlWithErrorLogging({
             query: cmsPageQuery,
             fetchPolicy: "no-cache",
             variables: {
@@ -116,7 +113,6 @@ export const getStaticProps: GetStaticProps<Props> = async({params}) => {
                 .matchAll(/>\s+\[callout\(([^)]+)\)\]\s*(?:\n|$)/g),
         ].map(matchResult => matchResult[1])
 
-        let embeddedCallouts = []
         if (embeddedCalloutSlugs.length) {
             const { data } = await queryGraphQlWithErrorLogging({
                 query: cmsCalloutQuery,
@@ -127,20 +123,6 @@ export const getStaticProps: GetStaticProps<Props> = async({params}) => {
             })
 
             embeddedCallouts = data.callouts
-        }
-
-        return {
-            props: {
-                ...siteFooterProps,
-                contentPage,
-                embeddedCallouts,
-                pageTitle: contentPage.Title,
-                pageType: [
-                    "Static Page",
-                    contentPage.Title,
-                ],
-            },
-            revalidate: 10,
         }
     } catch (error) {
         if (error.graphQLErrors?.length) {
@@ -160,6 +142,26 @@ export const getStaticProps: GetStaticProps<Props> = async({params}) => {
             notFound: true,
             revalidate: 10,
         };
+    }
+
+    // Fetched outside the try so a CMS error keeps the previously generated
+    // page rather than turning it into a 404. Only fetched once we know it's
+    // a content page, so a footer error can't stop unknown paths 404ing.
+    // See docs/site-footer.md § "Fetching the footer"
+    const siteFooterProps = await getSiteFooterProps()
+
+    return {
+        props: {
+            ...siteFooterProps,
+            contentPage,
+            embeddedCallouts,
+            pageTitle: contentPage.Title,
+            pageType: [
+                "Static Page",
+                contentPage.Title,
+            ],
+        },
+        revalidate: 10,
     }
 }
 
