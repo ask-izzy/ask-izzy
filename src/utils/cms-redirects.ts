@@ -67,7 +67,9 @@ function pathVariants(normalisedPath: string): Array<string> {
 
 function isValidDestination(destination: string): boolean {
     if (destination.startsWith("/")) {
-        return !destination.startsWith("//") // protocol-relative URL
+        // Browsers treat "//host", "/\host" and the like as another site, and
+        // ignore tabs and newlines in URLs, so allow none of them in paths.
+        return !/^\/[\\/]/.test(destination) && !/[\\\s]/.test(destination)
     }
     try {
         return ["http:", "https:"].includes(new URL(destination).protocol)

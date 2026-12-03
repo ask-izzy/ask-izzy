@@ -34,6 +34,8 @@ export const redirects: Array<Redirect> = [
     redirect("old/trailing-slash/", "/terms"),
     redirect("/old/external", "https://www.example.com/somewhere"),
     redirect("/old/invalid-destination", "not a url"),
+    // Browsers treat "/\\" like "//", ie as another site
+    redirect("/old/other-site-path", "/\\www.example.com"),
     redirect("/old/loop", "/old/loop/"),
     // Paths that already are a content page or category aren't redirected
     redirect("/terms", "/homeless-shelters"),

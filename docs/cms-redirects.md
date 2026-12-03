@@ -34,7 +34,9 @@ Both use `getCmsRedirect()` in `src/utils/cms-redirects.ts`.
   page is ignored.
 - Unusable redirects are ignored, with a warning in the server log, and the
   path gets a 404. A `DestinationURL` must be either a path starting with `/`
-  or an `http`/`https` URL, and must not point back at the same path.
+  or an `http`/`https` URL, and must not point back at the same path. A path
+  can't start with `//` or contain backslashes or whitespace, since browsers
+  can read those as a link to another site.
 
 ## Redirect responses
 
