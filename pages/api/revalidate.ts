@@ -1,5 +1,6 @@
 import cmsAllPagesQuery from "@/queries/content/allPages"
 import {queryGraphQlWithErrorLogging} from "@/src/utils/apolloClient";
+import {getAllPathsWithFooter} from "@/src/utils/site-footer";
 
 // so instead let's not bother and fix it up when we move to typescript
 export default async function handler(req: any, res: any): Promise<any> {
@@ -31,20 +32,44 @@ export default async function handler(req: any, res: any): Promise<any> {
         ).map(page => page.Path)
 
         return regeneratePages(pathsToRegenerate, res)
+
+    } else if (modifiedCollectionType === "site-footer") {
+        // Every page showing the footer has a copy of it baked in.
+        // See docs/site-footer.md § "Updating pages when the footer changes"
+        return regeneratePages(await getAllPathsWithFooter(), res)
     }
 
     return res.status(500).send("Error revalidating");
 }
 
+// Each regeneration makes several CMS queries, so a footer change (which
+// regenerates every page with the footer) only runs a few at a time.
+const MAX_CONCURRENT_REGENERATIONS = 5
+
 async function regeneratePages(paths: Array<string>, res) {
-    try {
-        for (const path of paths) {
-            res.revalidate(path);
+    // Wait for every regeneration so failures are reported rather than
+    // becoming unhandled rejections after the response has been sent.
+    const failedPaths: Array<string> = []
+    const queue = [...paths]
+    const worker = async() => {
+        for (let path = queue.shift(); path; path = queue.shift()) {
+            try {
+                await res.revalidate(path)
+            } catch (error) {
+                console.error(error)
+                failedPaths.push(path)
+            }
         }
-        return res.json({ revalidated: true });
-    } catch (error) {
-        console.log(error)
-        console.error("An error occurred when attempting to regenerate:", paths)
+    }
+    await Promise.all(
+        Array.from({length: MAX_CONCURRENT_REGENERATIONS}, worker)
+    )
+    if (failedPaths.length) {
+        console.error(
+            "An error occurred when attempting to regenerate:",
+            failedPaths
+        )
         return res.status(500).send("Error revalidating");
     }
+    return res.json({ revalidated: true });
 }

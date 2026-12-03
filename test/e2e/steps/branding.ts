@@ -6,6 +6,8 @@ import Yadda from "yadda"
 
 import dictionary from "../support/dictionary"
 import { matchClass } from "../support/selectors"
+import { expect } from "@playwright/test"
+
 import { assertTextIsVisible } from "../support/world"
 import type { StepContext } from "../support/world"
 
@@ -18,6 +20,11 @@ export default Yadda.localisation.English.library(dictionary)
     .then("I should see the branding footer", async function(this: StepContext) {
         await assertTextIsVisible(this.world.page, "About Ask Izzy")
     })
+    .then("I should see the footer sections\n$lines", seeTheFooterSections)
+    .then(
+        "the footer should have a \"$STRING\" link to \"$STRING\"",
+        seeFooterLink,
+    )
 
 async function seeTheSearchBar(this: StepContext): Promise<void> {
     // XPath doesn't have a great way of checking for a single class, only a
@@ -42,4 +49,26 @@ async function seeTheCategoryList(
     for (const category of categories) {
         await assertTextIsVisible(this.world.page, category)
     }
+}
+
+function footer(this: StepContext) {
+    return this.world.page.locator("footer.branding-footer-container")
+}
+
+async function seeTheFooterSections(
+    this: StepContext,
+    sectionTitles: Array<string>,
+): Promise<void> {
+    const sections = footer.call(this).locator(".main-links").getByRole("region")
+    await expect(sections.getByRole("heading")).toHaveText(sectionTitles)
+}
+
+async function seeFooterLink(
+    this: StepContext,
+    name: string,
+    href: string,
+): Promise<void> {
+    const link = footer.call(this).getByRole("link", {name, exact: true})
+    await expect(link).toBeVisible()
+    await expect(link).toHaveAttribute("href", href)
 }

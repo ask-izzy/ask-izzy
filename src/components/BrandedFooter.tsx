@@ -1,240 +1,26 @@
-import type {ReactElement} from "react";
+import type {ReactElement, ReactNode} from "react";
 import React from "react";
 import Link from "../components/base/Link";
+import StrapiMarkdown from "./StrapiMarkdown";
 import icons from "../icons"
-import { donateLink, aboutLink } from "../constants/urls"
+import {useSiteFooter} from "@/contexts/site-footer-context"
+import {isAllowedLinkUrl} from "@/src/utils/site-footer-links"
+import type {
+    SiteFooterBlock,
+    SiteFooterContent,
+    SiteFooterSection,
+} from "@/types/site-footer"
 
 function BrandedFooter(): ReactElement<"footer"> {
     const LOGO = "/images/ask-izzy-logo-single-line-yellow.svg";
+    const siteFooter = useSiteFooter()
 
     return (
         <footer
             className="branding-footer-container"
             aria-label="Page footer"
         >
-            <div
-                className="main-links"
-                aria-label="Helpful information"
-            >
-                <div
-                    role="region"
-                    aria-labelledby="addInfo"
-                    className="additional-information"
-                >
-                    <h1 id="addInfo">
-                        Additional information
-                    </h1>
-                    <ul>
-                        <li>
-                            <Link to="/using-ask-izzy">
-                                Help using Ask Izzy
-                            </Link>
-                        </li>
-                        <li>
-                            <Link to="/food-info">
-                                Food Support
-                            </Link>
-                        </li>
-                        <li>
-                            <Link to="/data-privacy">
-                                Data Privacy
-                            </Link>
-                        </li>
-                        <li>
-                            <Link to="/online-safety">
-                                Online Safety
-                            </Link>
-                        </li>
-                    </ul>
-                </div>
-                <div
-                    role="region"
-                    aria-labelledby="homelessnessServices"
-                    className="homelessness-services"
-                >
-                    <h1 id="homelessnessServices">Homelessness services</h1>
-                    <ul>
-                        <li>
-                            <Link to="/homeless-shelters">
-                                Shelters
-                            </Link>
-                        </li>
-                        <li>
-                            <Link to="/homeless-legal-services">
-                                Legal Help
-                            </Link>
-                        </li>
-                        <li>
-                            <Link to="/homeless-financial-support">
-                                Financial Support
-                            </Link>
-                        </li>
-                        <li>
-                            <Link to="/homeless-health-care">
-                                Health Care
-                            </Link>
-                        </li>
-                    </ul>
-                </div>
-                <div
-                    role="region"
-                    aria-labelledby="aboutLinks"
-                    className="about-links"
-                >
-                    <h1 id="aboutLinks">Ask Izzy</h1>
-                    <ul>
-                        <li>
-                            <Link to={aboutLink}>
-                                About Ask Izzy
-                            </Link>
-                        </li>
-                        <li>
-                            <Link to="/what-is-new">
-                                What's new
-                            </Link>
-                        </li>
-                        <li>
-                            <Link to={donateLink}>
-                                Donate to us
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                to={
-                                    `mailto:${process.env.NEXT_PUBLIC_SITE_EMAIL}` +
-                                        "?subject=" +
-                                        encodeURIComponent(
-                                            `Your Ask Izzy feedback`) +
-                                        "&body=" +
-                                        encodeURIComponent(
-                                            `Service name:
-
-                                            Contact name:
-
-                                            Contact number:
-
-                                            Contact email:
-
-                                            Details of change:
-
-                                            `.replace(/^ +/gm, "")
-                                        )
-                                }
-                            >
-                            Leave feedback
-                            </Link>
-                        </li>
-                        <li>
-                            <Link to="/terms">
-                                Terms of use
-                            </Link>
-                        </li>
-
-
-                    </ul>
-                </div>
-                <div
-                    role="region"
-                    aria-labelledby="serviceProviders"
-                    className="service-providers"
-                >
-                    <h1 id="serviceProviders">For service providers</h1>
-                    <ul>
-                        <li>
-                            <Link to="/add-service">
-                                Add a service
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                to={
-                                    `mailto:${process.env.NEXT_PUBLIC_SITE_EMAIL}` +
-                                    "?subject=" +
-                                    encodeURIComponent(
-                                        `Update service details`) +
-                                    "&body=" +
-                                    encodeURIComponent(
-                                        `Service name:
-
-                                        Contact name:
-
-                                        Contact number:
-
-                                        Contact email:
-
-                                        Details of change:
-
-                                        `.replace(/^ +/gm, "")
-                                    )
-                                }
-                            >
-                            Update service details
-                            </Link>
-                        </li>
-                        <li>
-                            <Link to="https://about.askizzy.org.au/downloads/">
-                                Ask Izzy resources
-                            </Link>
-                        </li>
-                    </ul>
-                </div>
-                <div
-                    role="region"
-                    aria-labelledby="supporterLinks"
-                    className="supporters"
-                >
-                    <h1 id="supporterLinks">Founding partners</h1>
-                    <ul>
-                        <li>
-                            <Link to="https://www.google.org">Google</Link>
-                        </li>
-                        <li>
-                            <Link to="https://www.rea-group.com">REA Group</Link>
-                        </li>
-                        <li>
-                            <Link to="https://www.newscorpaustralia.com">
-                                News Corp Australia
-                            </Link>
-                        </li>
-                    </ul>
-                </div>
-                <div
-                    role="region"
-                    aria-labelledby="socialLinks"
-                    className="socials"
-                >
-                    {/* for accessibility purposes */}
-                    <h1
-                        id="socialLinks"
-                        style={{display: "None"}}
-                    >
-                        Socials
-                    </h1>
-                    <ul>
-                        <li>
-                            <Link
-                                to="https://www.facebook.com/askizzyau"
-                                className="icon-link"
-                            >
-                                <icons.Facebook
-                                    className="inline-icon inline-block-icon"
-                                />
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                to="https://www.instagram.com/askizzyau/"
-                                className="icon-link"
-                            >
-                                <icons.Instagram
-                                    className="inline-icon inline-block-icon"
-                                />
-                            </Link>
-                        </li>
-
-                    </ul>
-                </div>
-            </div>
+            {renderMainLinks(siteFooter)}
             <div className="other-content">
                 <div className="about">
                     <img
@@ -275,6 +61,77 @@ function BrandedFooter(): ReactElement<"footer"> {
             </div>
 
         </footer>
+    )
+}
+
+// The .main-links part of the footer is managed in the CMS.
+// See docs/site-footer.md § "Footer content"
+function renderMainLinks(siteFooter: SiteFooterContent): ReactNode {
+    if (!siteFooter?.length) {
+        return null
+    }
+    return (
+        <div
+            className="main-links"
+            aria-label="Helpful information"
+        >
+            {siteFooter.map(renderBlock)}
+        </div>
+    )
+}
+
+function renderBlock(block: SiteFooterBlock, index: number): ReactNode {
+    switch (block.__typename) {
+    case "ComponentSiteFooterSiteFooterSection":
+        return renderSection(block, index)
+    case "ComponentSiteFooterSiteFooterUnstructuredContent":
+        if (!block.UnstructuredContent?.trim()) {
+            return null
+        }
+        return (
+            <div
+                key={`unstructured-${block.id}`}
+                className="footer-unstructured-content"
+            >
+                <StrapiMarkdown>{block.UnstructuredContent}</StrapiMarkdown>
+            </div>
+        )
+    default:
+        // Block types added to the CMS that this version of the site doesn't
+        // know how to show yet.
+        return null
+    }
+}
+
+function renderSection(section: SiteFooterSection, index: number): ReactNode {
+    const headingId = `footer-section-${index}`
+    const items = section.Contents.filter(item =>
+        item.Type === "Link" && isAllowedLinkUrl(item.Link?.URL)
+    )
+    if (!items.length) {
+        return null
+    }
+
+    return (
+        <div
+            key={`section-${section.id}`}
+            role="region"
+            aria-labelledby={headingId}
+            className="footer-section"
+        >
+            <h1 id={headingId}>{section.SectionTitle}</h1>
+            <ul>
+                {items.map(({id, Link: link}) => (
+                    // Keyed by id: Link keeps its URL in state, so an index
+                    // key could keep an old URL after a footer edit.
+                    <li key={id}>
+                        <Link to={link.URL}>
+                            {link.DisplayedText || link.URL}
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </div>
     )
 }
 
