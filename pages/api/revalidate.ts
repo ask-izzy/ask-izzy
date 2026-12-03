@@ -42,19 +42,29 @@ export default async function handler(req: any, res: any): Promise<any> {
     return res.status(500).send("Error revalidating");
 }
 
+// Each regeneration makes several CMS queries, so a footer change (which
+// regenerates every page with the footer) only runs a few at a time.
+const MAX_CONCURRENT_REGENERATIONS = 5
+
 async function regeneratePages(paths: Array<string>, res) {
     // Wait for every regeneration so failures are reported rather than
     // becoming unhandled rejections after the response has been sent.
-    const results = await Promise.allSettled(
-        paths.map(path => res.revalidate(path))
-    )
-    const failedPaths = paths.filter(
-        (path, index) => results[index].status === "rejected"
+    const failedPaths: Array<string> = []
+    const queue = [...paths]
+    const worker = async() => {
+        for (let path = queue.shift(); path; path = queue.shift()) {
+            try {
+                await res.revalidate(path)
+            } catch (error) {
+                console.error(error)
+                failedPaths.push(path)
+            }
+        }
+    }
+    await Promise.all(
+        Array.from({length: MAX_CONCURRENT_REGENERATIONS}, worker)
     )
     if (failedPaths.length) {
-        results
-            .filter(result => result.status === "rejected")
-            .forEach(result => console.error(result.reason))
         console.error(
             "An error occurred when attempting to regenerate:",
             failedPaths
