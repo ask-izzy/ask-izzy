@@ -3,6 +3,7 @@
 .GeolocationButtonForTravelTimes {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     padding: 5px 16px;
     column-gap: 1em;
