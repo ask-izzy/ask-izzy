@@ -4,6 +4,7 @@ import Link from "../components/base/Link";
 import StrapiMarkdown from "./StrapiMarkdown";
 import icons from "../icons"
 import {useSiteFooter} from "@/contexts/site-footer-context"
+import {isAllowedLinkUrl} from "@/src/utils/site-footer-links"
 import type {
     SiteFooterBlock,
     SiteFooterContent,
@@ -104,9 +105,12 @@ function renderBlock(block: SiteFooterBlock, index: number): ReactNode {
 
 function renderSection(section: SiteFooterSection, index: number): ReactNode {
     const headingId = `footer-section-${index}`
-    const links = section.Contents
-        .map(item => item.Type === "Link" ? item.Link : null)
-        .filter(link => link?.URL)
+    const items = section.Contents.filter(item =>
+        item.Type === "Link" && isAllowedLinkUrl(item.Link?.URL)
+    )
+    if (!items.length) {
+        return null
+    }
 
     return (
         <div
@@ -117,8 +121,10 @@ function renderSection(section: SiteFooterSection, index: number): ReactNode {
         >
             <h1 id={headingId}>{section.SectionTitle}</h1>
             <ul>
-                {links.map((link, linkIndex) => (
-                    <li key={linkIndex}>
+                {items.map(({id, Link: link}) => (
+                    // Keyed by id: Link keeps its URL in state, so an index
+                    // key could keep an old URL after a footer edit.
+                    <li key={id}>
                         <Link to={link.URL}>
                             {link.DisplayedText || link.URL}
                         </Link>
