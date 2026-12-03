@@ -15,6 +15,7 @@ type Query {
   pages(filters: PageFiltersInput, sort: [String], pagination: PaginationArg): [Page]!
   callouts(filters: CalloutFiltersInput, sort: [String], pagination: PaginationArg): [Callout]!
   siteFooter: SiteFooter
+  redirects(filters: RedirectFiltersInput, sort: [String], pagination: PaginationArg): [Redirect]!
 }
 
 input PaginationArg {
@@ -42,6 +43,15 @@ enum ENUM_COMPONENTSITEFOOTERSITEFOOTERITEM_TYPE {
 }
 
 # ===== Content Types =====
+
+type Redirect {
+  documentId: ID!
+  RedirectedPath: String!
+  DestinationURL: String!
+  createdAt: DateTime
+  updatedAt: DateTime
+  publishedAt: DateTime
+}
 
 type SiteFooter {
   documentId: ID!
@@ -214,4 +224,13 @@ input CalloutFiltersInput {
   or: [CalloutFiltersInput]
   and: [CalloutFiltersInput]
   not: CalloutFiltersInput
+}
+
+input RedirectFiltersInput {
+  documentId: IDFilterInput
+  RedirectedPath: StringFilterInput
+  DestinationURL: StringFilterInput
+  or: [RedirectFiltersInput]
+  and: [RedirectFiltersInput]
+  not: RedirectFiltersInput
 }
