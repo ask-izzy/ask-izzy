@@ -98,6 +98,8 @@ export default Yadda.localisation.English.library(dictionary)
     .when("I enable debug mode", enableDebugMode)
     .when("I show the mouse cursor", showCursor)
     .then("I should be at $URL", checkURL)
+    .then("requesting $URL should temporarily redirect to $URL", checkRedirectResponse)
+    .then("requesting $URL should not redirect", checkNoRedirectResponse)
     .then("I should see \"$STRING\"", thenISee)
     .then("I should see \"$STRING\" services in my list", thenISeeServicesInMyList)
     .then("I should see\n$STRING", thenISee)
@@ -405,4 +407,28 @@ async function seeTheAlerts(
         textMatchesGlob(titleElementText, row.Title)
         textMatchesGlob(bodyElementText, row.Body)
     }
+}
+
+// Checks the redirect response itself rather than following it, so it works
+// for redirects to external sites too.
+async function checkRedirectResponse(
+    this: StepContext,
+    url: string,
+    expectedLocation: string,
+): Promise<void> {
+    const response = await this.world.page.request.get(baseUrl() + url, {
+        maxRedirects: 0,
+    })
+    assert.equal(response.status(), 307, `Expected a 307 redirect for ${url}`)
+    assert.equal(response.headers().location, expectedLocation)
+}
+
+async function checkNoRedirectResponse(
+    this: StepContext,
+    url: string,
+): Promise<void> {
+    const response = await this.world.page.request.get(baseUrl() + url, {
+        maxRedirects: 0,
+    })
+    assert.equal(response.status(), 200, `Expected ${url} not to redirect`)
 }
